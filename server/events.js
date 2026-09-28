@@ -1,0 +1,42 @@
+// K (key) events that SimConnect can transmit directly. Values are passed as event data.
+const K_EVENTS = [
+  'AP_MASTER', 'TOGGLE_FLIGHT_DIRECTOR', 'AP_PANEL_HEADING_HOLD', 'AP_NAV1_HOLD', 'AP_APR_HOLD',
+  'AP_BC_HOLD', 'AP_PANEL_VS_HOLD', 'AP_ALT_HOLD', 'FLIGHT_LEVEL_CHANGE',
+  'HEADING_BUG_INC', 'HEADING_BUG_DEC', 'HEADING_BUG_SET',
+  'AP_ALT_VAR_SET_ENGLISH', 'AP_VS_VAR_INC', 'AP_VS_VAR_DEC', 'AP_SPD_VAR_INC', 'AP_SPD_VAR_DEC',
+  'KOHLSMAN_INC', 'KOHLSMAN_DEC', 'KOHLSMAN_SET', 'BAROMETRIC_STD_PRESSURE',
+  'COM_STBY_RADIO_SWAP', 'COM2_RADIO_SWAP', 'COM_STBY_RADIO_SET_HZ', 'COM2_STBY_RADIO_SET_HZ', 'COM_RADIO_SET_HZ',
+  'NAV1_RADIO_SWAP', 'NAV2_RADIO_SWAP', 'NAV1_STBY_SET_HZ', 'NAV2_STBY_SET_HZ',
+  'VOR1_SET', 'VOR2_SET', 'TOGGLE_GPS_DRIVES_NAV1', 'GPS_OBS_TOGGLE',
+  'XPNDR_SET', 'XPNDR_IDENT_ON',
+];
+
+// Bezel controls of the in-game G1000 (AS1000 / WT G1000 NXi) are H events. SimConnect
+// can't fire those in MSFS 2020, so they go through the MobiFlight WASM module when present.
+// '#' is replaced by the unit (PFD or MFD). Source: MSFS SDK AS1000.xml behaviour template.
+const H_EVENTS = {
+  NAV_VOL_INC: 'AS1000_#_VOL_1_INC', NAV_VOL_DEC: 'AS1000_#_VOL_1_DEC',
+  COM_VOL_INC: 'AS1000_#_VOL_2_INC', COM_VOL_DEC: 'AS1000_#_VOL_2_DEC',
+  NAV_SWAP: 'AS1000_#_NAV_Switch',
+  NAV_LARGE_INC: 'AS1000_#_NAV_Large_INC', NAV_LARGE_DEC: 'AS1000_#_NAV_Large_DEC',
+  NAV_SMALL_INC: 'AS1000_#_NAV_Small_INC', NAV_SMALL_DEC: 'AS1000_#_NAV_Small_DEC',
+  NAV_PUSH: 'AS1000_#_NAV_Push',
+  COM_SWAP: 'AS1000_#_COM_Switch', COM_SWAP_LONG: 'AS1000_#_COM_Switch_Long',
+  COM_LARGE_INC: 'AS1000_#_COM_Large_INC', COM_LARGE_DEC: 'AS1000_#_COM_Large_DEC',
+  COM_SMALL_INC: 'AS1000_#_COM_Small_INC', COM_SMALL_DEC: 'AS1000_#_COM_Small_DEC',
+  COM_PUSH: 'AS1000_#_COM_Push',
+  CRS_INC: 'AS1000_#_CRS_INC', CRS_DEC: 'AS1000_#_CRS_DEC', CRS_PUSH: 'AS1000_#_CRS_PUSH',
+  BARO_INC: 'AS1000_#_BARO_INC', BARO_DEC: 'AS1000_#_BARO_DEC',
+  RANGE_INC: 'AS1000_#_Range_Zoom_Out', RANGE_DEC: 'AS1000_#_Range_Zoom_In',
+  JOY_LEFT: 'AS1000_#_Range_Pan_X_Left', JOY_RIGHT: 'AS1000_#_Range_Pan_X_Right',
+  JOY_UP: 'AS1000_#_Range_Pan_Y_Up', JOY_DOWN: 'AS1000_#_Range_Pan_Y_Down',
+  JOY_PUSH: 'AS1000_#_Range_Cursor_Push',
+  DIRECTTO: 'AS1000_#_DirectTo', MENU: 'AS1000_#_MENU_Push', FPL: 'AS1000_#_FPL_Push',
+  PROC: 'AS1000_#_PROC_Push', CLR: 'AS1000_#_CLR', CLR_LONG: 'AS1000_#_CLR_Long', ENT: 'AS1000_#_ENT_Push',
+  FMS_OUTER_INC: 'AS1000_#_FMS_Lower_INC', FMS_OUTER_DEC: 'AS1000_#_FMS_Lower_DEC',
+  FMS_INNER_INC: 'AS1000_#_FMS_Upper_INC', FMS_INNER_DEC: 'AS1000_#_FMS_Upper_DEC',
+  FMS_PUSH: 'AS1000_#_FMS_Upper_PUSH',
+};
+for (let i = 1; i <= 12; i++) H_EVENTS[`SOFTKEY_${i}`] = `AS1000_#_SOFTKEYS_${i}`;
+
+module.exports = { K_EVENTS, H_EVENTS };

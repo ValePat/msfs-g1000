@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="G1000" />
+<meta name="theme-color" content="#000000" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<title>G1000</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="css/g1000.css" />
+</head>
+<body>
+<div id="stage">
+  <div id="unit">
+
+    <!-- ===== top of bezel ===== -->
+    <div class="pageSwitch at" style="left:350px;top:33px">
+      <button data-page="PFD" class="on">PFD</button><button data-page="MFD">MFD</button>
+    </div>
+    <div class="logo at" style="left:770px;top:34px">GARMIN</div>
+    <div class="linkState at" style="left:1150px;top:33px"><span id="linkDot"></span><span id="linkText">OFFLINE</span></div>
+    <button id="helpBtn" class="helpBtn at" style="left:1238px;top:33px">?</button>
+
+    <!-- ===== LEFT column ===== -->
+    <div class="knob small at" id="kNavVol" style="left:110px;top:92px"><div class="grip"></div></div>
+    <div class="lbl at" style="left:190px;top:84px">VOL</div>
+    <div class="lbl tiny at" style="left:190px;top:102px">PUSH ID</div>
+
+    <button class="key xfer at" id="bNavXfer" style="left:138px;top:170px"><span>⇆</span></button>
+
+    <div class="lbl big at" style="left:128px;top:226px">NAV</div>
+    <div class="dual at" style="left:128px;top:292px">
+      <div class="knob outer" id="kNavOuter"><div class="grip"></div></div>
+      <div class="knob inner" id="kNavInner"><div class="grip"></div></div>
+    </div>
+    <div class="lbl tiny at" style="left:128px;top:362px">PUSH<br>1-2</div>
+
+    <div class="lbl big at" style="left:128px;top:402px">HDG</div>
+    <div class="knob single at" id="kHdg" style="left:128px;top:462px;width:92px;height:92px"><div class="grip"></div></div>
+    <div class="lbl tiny at" style="left:128px;top:524px">PUSH<br>HDG SYNC</div>
+
+    <button class="key ap at" data-ap="AP" style="left:82px;top:582px">AP</button>
+    <button class="key ap at" data-ap="FD" style="left:174px;top:582px">FD</button>
+    <button class="key ap at" data-ap="HDG" style="left:82px;top:634px">HDG</button>
+    <button class="key ap at" data-ap="ALT" style="left:174px;top:634px">ALT</button>
+    <button class="key ap at" data-ap="NAV" style="left:82px;top:686px">NAV</button>
+    <button class="key ap at" data-ap="VNV" style="left:174px;top:686px">VNV</button>
+    <button class="key ap at" data-ap="APR" style="left:82px;top:738px">APR</button>
+    <button class="key ap at" data-ap="BC" style="left:174px;top:738px">BC</button>
+    <button class="key ap at" data-ap="VS" style="left:82px;top:790px">VS</button>
+    <button class="key ap two at" data-ap="NOSEUP" style="left:174px;top:790px">NOSE<br>UP</button>
+    <button class="key ap at" data-ap="FLC" style="left:82px;top:842px">FLC</button>
+    <button class="key ap two at" data-ap="NOSEDN" style="left:174px;top:842px">NOSE<br>DN</button>
+
+    <div class="lbl big at" style="left:128px;top:890px">ALT</div>
+    <div class="dual at" style="left:128px;top:952px;width:104px;height:104px">
+      <div class="knob outer" id="kAltOuter"><div class="grip"></div></div>
+      <div class="knob inner" id="kAltInner"><div class="grip"></div></div>
+    </div>
+
+    <!-- ===== SCREEN ===== -->
+    <div id="screen">
+      <div id="pfdPage" class="page">
+        <svg id="pfdSvg" viewBox="0 0 1024 768"></svg>
+        <div id="pfdInset" class="insetMap"></div>
+      </div>
+      <div id="mfdPage" class="page" hidden>
+        <div id="mfdMap"></div>
+        <svg id="mfdSvg" viewBox="0 0 1024 768"></svg>
+      </div>
+      <svg id="topBar" viewBox="0 0 1024 58"></svg>
+      <div id="winLayer"></div>
+      <div id="skBar"></div>
+    </div>
+
+    <!-- ===== SOFTKEYS ===== -->
+    <div id="softkeys"></div>
+
+    <!-- ===== RIGHT column ===== -->
+    <div class="knob small at" id="kComVol" style="left:1430px;top:92px"><div class="grip"></div></div>
+    <div class="lbl at" style="left:1352px;top:84px">VOL</div>
+    <div class="lbl tiny at" style="left:1352px;top:102px">PUSH SQ</div>
+
+    <button class="key xfer at" id="bComXfer" style="left:1402px;top:170px"><span>⇆</span></button>
+    <div class="lbl tiny at" style="left:1402px;top:203px">EMERG</div>
+
+    <div class="lbl big at" style="left:1411px;top:226px">COM</div>
+    <div class="dual at" style="left:1411px;top:292px">
+      <div class="knob outer" id="kComOuter"><div class="grip"></div></div>
+      <div class="knob inner" id="kComInner"><div class="grip"></div></div>
+    </div>
+    <div class="lbl tiny at" style="left:1411px;top:362px">PUSH<br>1-2</div>
+
+    <div class="lbl big at" style="left:1411px;top:402px">CRS <span class="crsIcon">⟲</span> BARO</div>
+    <div class="dual at" style="left:1411px;top:464px;width:104px;height:104px">
+      <div class="knob outer" id="kBaro"><div class="grip"></div></div>
+      <div class="knob inner" id="kCrs"><div class="grip"></div></div>
+    </div>
+    <div class="lbl tiny at" style="left:1411px;top:528px">PUSH<br>CRS CTR</div>
+
+    <div class="lbl big at" style="left:1411px;top:566px">RANGE</div>
+    <button class="joy at" data-joy="UP" style="left:1411px;top:596px">▲</button>
+    <button class="joy at" data-joy="LEFT" style="left:1359px;top:640px">◀</button>
+    <div class="knob single at" id="kRange" style="left:1411px;top:640px;width:74px;height:74px"><div class="grip"></div></div>
+    <button class="joy at" data-joy="RIGHT" style="left:1463px;top:640px">▶</button>
+    <button class="joy at" data-joy="DOWN" style="left:1411px;top:684px">▼</button>
+    <div class="lbl tiny at" style="left:1411px;top:710px">PUSH PAN</div>
+
+    <button class="key fms at" data-fms="DIRECTTO" style="left:1365px;top:752px"><span class="dto">D<span>→</span></span></button>
+    <button class="key fms at" data-fms="MENU" style="left:1457px;top:752px">MENU</button>
+    <button class="key fms at" data-fms="FPL" style="left:1365px;top:802px">FPL</button>
+    <button class="key fms at" data-fms="PROC" style="left:1457px;top:802px">PROC</button>
+    <button class="key fms at" data-fms="CLR" style="left:1365px;top:852px">CLR</button>
+    <button class="key fms at" data-fms="ENT" style="left:1457px;top:852px">ENT</button>
+    <div class="lbl tiny at" style="left:1312px;top:852px;text-align:right">DFLT<br>MAP</div>
+
+    <div class="lbl big at" style="left:1452px;top:892px">FMS</div>
+    <div class="dual at" style="left:1411px;top:952px;width:104px;height:104px">
+      <div class="knob outer" id="kFmsOuter"><div class="grip"></div></div>
+      <div class="knob inner" id="kFmsInner"><div class="grip"></div></div>
+    </div>
+    <div class="lbl tiny at" style="left:1411px;top:1008px">PUSH CRSR</div>
+
+    <div id="help" hidden>
+      <div class="helpCard">
+        <h2>Using the G1000 on iPad</h2>
+        <p><b>Knobs:</b> tap the <b>right half</b> to turn clockwise, the <b>left half</b> to turn counter-clockwise. Drag around the knob (or swipe) to spin quickly.</p>
+        <p><b>Dual knobs:</b> the small center knob and the large outer ring turn independently — touch the one you want.</p>
+        <p><b>PUSH:</b> tap the <b>center</b> of a knob (or press and hold it) — e.g. HDG SYNC, PUSH 1-2, CRS CTR, PUSH PAN.</p>
+        <p><b>MFD map:</b> drag to pan, pinch to zoom. PUSH PAN (RANGE knob center) re-centers on the aircraft and follows it again.</p>
+        <p><b>Long press keys:</b> COM <b>⇆</b> held = EMERG 121.5, <b>CLR</b> held = DFLT MAP.</p>
+        <p><b>Softkeys:</b> tap the ▲ keys below the screen (or the labels on the screen).</p>
+        <p><b>Full screen:</b> Safari → Share → <b>Add to Home Screen</b>, then launch it from the icon. Set <b>Settings → Display &amp; Brightness → Auto-Lock → Never</b> while flying so the iPad doesn't sleep.</p>
+        <p class="bridgeNote" id="bridgeNote"></p>
+        <button id="helpClose">Got it</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/util.js"></script>
+<script src="js/ws.js"></script>
+<script src="js/knob.js"></script>
+<script src="js/topbar.js"></script>
+<script src="js/pfd.js"></script>
+<script src="js/mfd.js"></script>
+<script src="js/windows.js"></script>
+<script src="js/softkeys.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

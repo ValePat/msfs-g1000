@@ -1,0 +1,131 @@
+const { SimConnectDataType } = require('node-simconnect');
+
+const F = SimConnectDataType.FLOAT64;
+const S = SimConnectDataType.STRING32;
+
+// Requested with the TAGGED flag: each value arrives with its index, so a SimVar the
+// loaded aircraft doesn't support is simply absent instead of shifting every other field.
+// `xf` converts SimConnect's conventions into what the display expects.
+const SIMVARS = [
+  // Attitude (SimConnect: pitch positive = nose DOWN, bank positive = LEFT wing down)
+  { name: 'PLANE PITCH DEGREES', unit: 'degrees', key: 'pitch', xf: (v) => -v, eps: 0.02 },
+  { name: 'PLANE BANK DEGREES', unit: 'degrees', key: 'bank', xf: (v) => -v, eps: 0.02 },
+  { name: 'PLANE HEADING DEGREES MAGNETIC', unit: 'degrees', key: 'hdg', eps: 0.05 },
+  { name: 'PLANE HEADING DEGREES TRUE', unit: 'degrees', key: 'hdgTrue', eps: 0.05 },
+  { name: 'TURN INDICATOR RATE', unit: 'degrees per second', key: 'turnRate', eps: 0.05 },
+  { name: 'TURN COORDINATOR BALL', unit: 'position', key: 'ball', eps: 0.005 },
+
+  // Air data
+  { name: 'AIRSPEED INDICATED', unit: 'knots', key: 'ias', eps: 0.05 },
+  { name: 'AIRSPEED TRUE', unit: 'knots', key: 'tas', eps: 0.5 },
+  { name: 'GROUND VELOCITY', unit: 'knots', key: 'gs', eps: 0.5 },
+  { name: 'INDICATED ALTITUDE', unit: 'feet', key: 'alt', eps: 0.5 },
+  { name: 'VERTICAL SPEED', unit: 'feet per minute', key: 'vs', eps: 2 },
+  { name: 'KOHLSMAN SETTING HG', unit: 'inHg', key: 'baro', eps: 0.001 },
+  { name: 'AMBIENT TEMPERATURE', unit: 'celsius', key: 'oat', eps: 0.5 },
+  { name: 'AMBIENT WIND VELOCITY', unit: 'knots', key: 'windSpd', eps: 0.5 },
+  { name: 'AMBIENT WIND DIRECTION', unit: 'degrees', key: 'windDir', eps: 1 },
+  { name: 'STALL WARNING', unit: 'bool', key: 'stall' },
+  { name: 'OVERSPEED WARNING', unit: 'bool', key: 'overspeed' },
+  { name: 'DESIGN SPEED VS0', unit: 'knots', key: 'vs0' },
+  { name: 'DESIGN SPEED VS1', unit: 'knots', key: 'vs1' },
+  { name: 'DESIGN SPEED VC', unit: 'knots', key: 'vc' },
+  { name: 'AIRSPEED BARBER POLE', unit: 'knots', key: 'vne' },
+
+  // Position
+  { name: 'PLANE LATITUDE', unit: 'degrees', key: 'lat', eps: 0.000005 },
+  { name: 'PLANE LONGITUDE', unit: 'degrees', key: 'lon', eps: 0.000005 },
+  { name: 'GPS GROUND MAGNETIC TRACK', unit: 'degrees', key: 'trk', eps: 0.2 },
+  { name: 'SIM ON GROUND', unit: 'bool', key: 'onGround' },
+
+  // Autopilot / flight director
+  { name: 'AUTOPILOT MASTER', unit: 'bool', key: 'ap' },
+  { name: 'AUTOPILOT FLIGHT DIRECTOR ACTIVE', unit: 'bool', key: 'fd' },
+  { name: 'AUTOPILOT FLIGHT DIRECTOR PITCH', unit: 'degrees', key: 'fdPitch', xf: (v) => -v, eps: 0.05 },
+  { name: 'AUTOPILOT FLIGHT DIRECTOR BANK', unit: 'degrees', key: 'fdBank', xf: (v) => -v, eps: 0.05 },
+  { name: 'AUTOPILOT HEADING LOCK', unit: 'bool', key: 'apHdg' },
+  { name: 'AUTOPILOT HEADING LOCK DIR', unit: 'degrees', key: 'hdgBug', eps: 0.5 },
+  { name: 'AUTOPILOT NAV1 LOCK', unit: 'bool', key: 'apNav' },
+  { name: 'AUTOPILOT APPROACH HOLD', unit: 'bool', key: 'apApr' },
+  { name: 'AUTOPILOT APPROACH ARM', unit: 'bool', key: 'apAprArm' },
+  { name: 'AUTOPILOT GLIDESLOPE HOLD', unit: 'bool', key: 'apGs' },
+  { name: 'AUTOPILOT GLIDESLOPE ARM', unit: 'bool', key: 'apGsArm' },
+  { name: 'AUTOPILOT BACKCOURSE HOLD', unit: 'bool', key: 'apBc' },
+  { name: 'AUTOPILOT WING LEVELER', unit: 'bool', key: 'apRol' },
+  { name: 'AUTOPILOT ALTITUDE LOCK', unit: 'bool', key: 'apAlt' },
+  { name: 'AUTOPILOT ALTITUDE ARM', unit: 'bool', key: 'apAltArm' },
+  { name: 'AUTOPILOT ALTITUDE LOCK VAR', unit: 'feet', key: 'altBug', eps: 1 },
+  { name: 'AUTOPILOT VERTICAL HOLD', unit: 'bool', key: 'apVs' },
+  { name: 'AUTOPILOT VERTICAL HOLD VAR', unit: 'feet per minute', key: 'vsBug', eps: 1 },
+  { name: 'AUTOPILOT FLIGHT LEVEL CHANGE', unit: 'bool', key: 'apFlc' },
+  { name: 'AUTOPILOT AIRSPEED HOLD VAR', unit: 'knots', key: 'spdBug', eps: 0.5 },
+  { name: 'AUTOPILOT PITCH HOLD', unit: 'bool', key: 'apPit' },
+  { name: 'AUTOPILOT PITCH HOLD REF', unit: 'degrees', key: 'pitRef', xf: (v) => -v, eps: 0.1 },
+
+  // Radios
+  { name: 'COM ACTIVE FREQUENCY:1', unit: 'MHz', key: 'com1', eps: 0.0001 },
+  { name: 'COM STANDBY FREQUENCY:1', unit: 'MHz', key: 'com1s', eps: 0.0001 },
+  { name: 'COM ACTIVE FREQUENCY:2', unit: 'MHz', key: 'com2', eps: 0.0001 },
+  { name: 'COM STANDBY FREQUENCY:2', unit: 'MHz', key: 'com2s', eps: 0.0001 },
+  { name: 'COM TRANSMIT:1', unit: 'bool', key: 'com1Tx' },
+  { name: 'COM TRANSMIT:2', unit: 'bool', key: 'com2Tx' },
+  { name: 'NAV ACTIVE FREQUENCY:1', unit: 'MHz', key: 'nav1', eps: 0.0001 },
+  { name: 'NAV STANDBY FREQUENCY:1', unit: 'MHz', key: 'nav1s', eps: 0.0001 },
+  { name: 'NAV ACTIVE FREQUENCY:2', unit: 'MHz', key: 'nav2', eps: 0.0001 },
+  { name: 'NAV STANDBY FREQUENCY:2', unit: 'MHz', key: 'nav2s', eps: 0.0001 },
+  { name: 'NAV IDENT:1', unit: null, key: 'nav1Id', type: S },
+  { name: 'NAV IDENT:2', unit: null, key: 'nav2Id', type: S },
+  { name: 'NAV OBS:1', unit: 'degrees', key: 'obs1', eps: 0.2 },
+  { name: 'NAV OBS:2', unit: 'degrees', key: 'obs2', eps: 0.2 },
+  { name: 'NAV CDI:1', unit: 'number', key: 'cdi1', eps: 0.5 },
+  { name: 'NAV CDI:2', unit: 'number', key: 'cdi2', eps: 0.5 },
+  { name: 'NAV GSI:1', unit: 'number', key: 'gsi1', eps: 0.5 },
+  { name: 'NAV HAS NAV:1', unit: 'bool', key: 'nav1Valid' },
+  { name: 'NAV HAS NAV:2', unit: 'bool', key: 'nav2Valid' },
+  { name: 'NAV HAS LOCALIZER:1', unit: 'bool', key: 'nav1Loc' },
+  { name: 'NAV HAS LOCALIZER:2', unit: 'bool', key: 'nav2Loc' },
+  { name: 'NAV HAS GLIDE SLOPE:1', unit: 'bool', key: 'nav1Gs' },
+  { name: 'NAV TOFROM:1', unit: 'enum', key: 'toFrom1' },
+  { name: 'NAV TOFROM:2', unit: 'enum', key: 'toFrom2' },
+  { name: 'NAV RADIAL:1', unit: 'degrees', key: 'radial1', eps: 0.2 },
+  { name: 'NAV RADIAL:2', unit: 'degrees', key: 'radial2', eps: 0.2 },
+  { name: 'NAV DME:1', unit: 'nautical miles', key: 'dme1', eps: 0.05 },
+  { name: 'TRANSPONDER CODE:1', unit: 'Bco16', key: 'xpdr' },
+  { name: 'TRANSPONDER STATE:1', unit: 'enum', key: 'xpdrState' },
+
+  // GPS / flight plan (legacy GPS vars)
+  { name: 'GPS DRIVES NAV1', unit: 'bool', key: 'gpsDrivesNav1' },
+  { name: 'AUTOPILOT NAV SELECTED', unit: 'number', key: 'apNavSel' },
+  { name: 'GPS IS ACTIVE FLIGHT PLAN', unit: 'bool', key: 'gpsFpl' },
+  { name: 'GPS WP NEXT ID', unit: null, key: 'wpNext', type: S },
+  { name: 'GPS WP PREV ID', unit: null, key: 'wpPrev', type: S },
+  { name: 'GPS WP NEXT LAT', unit: 'degrees', key: 'wpNextLat', eps: 0.00001 },
+  { name: 'GPS WP NEXT LON', unit: 'degrees', key: 'wpNextLon', eps: 0.00001 },
+  { name: 'GPS WP PREV LAT', unit: 'degrees', key: 'wpPrevLat', eps: 0.00001 },
+  { name: 'GPS WP PREV LON', unit: 'degrees', key: 'wpPrevLon', eps: 0.00001 },
+  { name: 'GPS WP DISTANCE', unit: 'nautical miles', key: 'wpDist', eps: 0.02 },
+  { name: 'GPS WP BEARING', unit: 'degrees', key: 'wpBrg', eps: 0.2 },
+  { name: 'GPS WP DESIRED TRACK', unit: 'degrees', key: 'wpDtk', eps: 0.2 },
+  { name: 'GPS WP CROSS TRK', unit: 'nautical miles', key: 'xtk', eps: 0.002 },
+  { name: 'GPS WP ETE', unit: 'seconds', key: 'wpEte', eps: 1 },
+  { name: 'GPS OBS ACTIVE', unit: 'bool', key: 'gpsObs' },
+
+  // Engine / systems (single piston EIS)
+  { name: 'GENERAL ENG RPM:1', unit: 'rpm', key: 'rpm', eps: 2 },
+  { name: 'ENG FUEL FLOW GPH:1', unit: 'gallons per hour', key: 'ff', eps: 0.05 },
+  { name: 'ENG OIL PRESSURE:1', unit: 'psi', key: 'oilP', eps: 0.2 },
+  { name: 'ENG OIL TEMPERATURE:1', unit: 'fahrenheit', key: 'oilT', eps: 0.5 },
+  { name: 'ENG EXHAUST GAS TEMPERATURE:1', unit: 'fahrenheit', key: 'egt', eps: 1 },
+  { name: 'FUEL LEFT QUANTITY', unit: 'gallons', key: 'fuelL', eps: 0.05 },
+  { name: 'FUEL RIGHT QUANTITY', unit: 'gallons', key: 'fuelR', eps: 0.05 },
+  { name: 'FUEL TANK LEFT MAIN CAPACITY', unit: 'gallons', key: 'fuelCapL' },
+  { name: 'FUEL TANK RIGHT MAIN CAPACITY', unit: 'gallons', key: 'fuelCapR' },
+  { name: 'ELECTRICAL MAIN BUS VOLTAGE', unit: 'volts', key: 'volts', eps: 0.05 },
+  { name: 'ELECTRICAL BATTERY LOAD', unit: 'amperes', key: 'amps', eps: 0.2 },
+  { name: 'SUCTION PRESSURE', unit: 'inHg', key: 'vac', eps: 0.02 },
+  { name: 'GENERAL ENG COMBUSTION:1', unit: 'bool', key: 'engRunning' },
+  { name: 'ELECTRICAL MASTER BATTERY', unit: 'bool', key: 'battery' },
+  { name: 'FLAPS HANDLE PERCENT', unit: 'percent', key: 'flaps', eps: 0.5 },
+];
+
+module.exports = { SIMVARS, F, S };
