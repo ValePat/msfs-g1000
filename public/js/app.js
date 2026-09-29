@@ -1,7 +1,8 @@
 const App = (() => {
   const unit = document.getElementById('unit');
   const W = 1540, H = 1020;
-  let page = localStorage.getItem('g1000.page') === 'MFD' ? 'MFD' : 'PFD';
+  const demo = window.G1000_DEMO;
+  let page = demo ? demo.page : (localStorage.getItem('g1000.page') === 'MFD' ? 'MFD' : 'PFD');
   let insetMap = null;
 
   // ---------- fit the unit to the iPad screen ----------
@@ -111,7 +112,7 @@ const App = (() => {
   const help = document.getElementById('help');
   Input.key(document.getElementById('helpBtn'), { onPress: () => { help.hidden = !help.hidden; } });
   Input.key(document.getElementById('helpClose'), { onPress: () => { help.hidden = true; localStorage.setItem('g1000.help', '1'); } });
-  if (!localStorage.getItem('g1000.help')) help.hidden = false;
+  if (!localStorage.getItem('g1000.help') && !demo) help.hidden = false;
 
   // ---------- boot ----------
   MFD.init();
@@ -121,6 +122,7 @@ const App = (() => {
     if (MFD.map) MFD.map.setAirports(Link.airports);
     if (insetMap) insetMap.setAirports(Link.airports);
   });
+  if (Link.airports.length) MFD.map.setAirports(Link.airports);
 
   // ---------- render loop (capped at ~30 fps to save battery) ----------
   let last = performance.now(), lastInset = 0;

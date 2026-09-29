@@ -290,9 +290,9 @@ const PFD = (() => {
   const afLatA = text(afcs, 300, 80, '', { fill: '#00ff00', 'font-size': 21, 'text-anchor': 'middle' });
   const afLatB = text(afcs, 380, 80, '', { fill: '#fff', 'font-size': 21, 'text-anchor': 'middle' });
   const afAp = text(afcs, 512, 80, '', { fill: '#00ff00', 'font-size': 21, 'text-anchor': 'middle' });
-  const afVerA = text(afcs, 630, 80, '', { fill: '#00ff00', 'font-size': 21, 'text-anchor': 'middle' });
-  const afVerRef = text(afcs, 700, 80, '', { fill: '#00ff00', 'font-size': 19, 'text-anchor': 'middle' });
-  const afVerB = text(afcs, 752, 80, '', { fill: '#fff', 'font-size': 19, 'text-anchor': 'middle' });
+  const afVerA = text(afcs, 618, 80, '', { fill: '#00ff00', 'font-size': 21, 'text-anchor': 'middle' });
+  const afVerRef = text(afcs, 677, 80, '', { fill: '#00ff00', 'font-size': 19, 'text-anchor': 'middle' });
+  const afVerB = text(afcs, 742, 80, '', { fill: '#fff', 'font-size': 19, 'text-anchor': 'middle' });
 
   // ================= bottom info =================
   text(svg, 12, 732, 'OAT', { fill: '#fff', 'font-size': 17 });

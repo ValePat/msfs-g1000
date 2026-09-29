@@ -34,10 +34,17 @@ const Link = (() => {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
   }
 
-  // iPad suspends sockets when the screen locks / app is backgrounded
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
-  window.addEventListener('pageshow', connect);
-
-  connect();
+  const demo = window.G1000_DEMO;
+  if (demo) {
+    // demo mode: canned data, never talks to the server (so it can't touch a running sim)
+    Object.assign(state, demo.state);
+    Object.assign(status, { socket: true, sim: true, bridge: false });
+    airports = demo.airports;
+  } else {
+    // iPad suspends sockets when the screen locks / app is backgrounded
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
+    window.addEventListener('pageshow', connect);
+    connect();
+  }
   return { state, status, on, send, get airports() { return airports; } };
 })();

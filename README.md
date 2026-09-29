@@ -2,6 +2,12 @@
 
 A replica of the in-game Garmin G1000 NXi (PFD + MFD, full bezel) that runs in Safari on an iPad and talks to Microsoft Flight Simulator 2020 over SimConnect.
 
+![G1000 PFD on iPad: attitude, tapes, HSI, autopilot modes and flight plan inset](docs/pfd.png)
+
+![G1000 MFD on iPad: engine indication strip and moving map with the active leg](docs/mfd.png)
+
+*Screenshots from demo mode — open `http://<pc>:8080/?demo` (add `&page=MFD` for the MFD) to try the UI without MSFS running. Demo mode never talks to the sim.*
+
 ## Run it
 1. Start MSFS 2020 and load an aircraft.
 2. On the PC, in this folder: `npm start`
